@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgriAlert – Phase 3</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4d36">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f1e3;--card:#fff;--ink:#23272a;--mut:#5d655f;--g1:#1f4d36;--g2:#5c9a3c;--warn:#d9780f;--bd:#e3dcc8;--tint:#eef4e6}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201a;--card:#1d2b23;--ink:#ecefe8;--mut:#a3b0a5;--g1:#8cc66b;--g2:#6aa84f;--bd:#2f4136;--tint:#22342a}}
+:root[data-theme="dark"]{--bg:#14201a;--card:#1d2b23;--ink:#ecefe8;--mut:#a3b0a5;--g1:#8cc66b;--g2:#6aa84f;--bd:#2f4136;--tint:#22342a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Noto Serif Devanagari",serif;min-height:100%}
+h1,h2,h3,button,input,select,textarea,nav{font-family:"Trebuchet MS","Noto Sans Devanagari",sans-serif}
+.app{display:flex;min-height:100vh}
+nav{width:220px;background:var(--g1);color:#f6f1e3;padding:20px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
+:root[data-theme="dark"] nav,:root:not([data-theme="light"]) nav{--navbg:1}
+nav h1{font-size:20px;margin:0 8px 2px}nav small{display:block;margin:0 8px 18px;opacity:.8;font-size:12px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:11px 12px;border-radius:8px;font-size:15px;cursor:pointer}
+nav button[aria-current=page]{background:rgba(255,255,255,.16);font-weight:700}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+main{flex:1;padding:24px;max-width:900px;width:100%}
+h2{font-size:26px;margin:0 0 4px;color:var(--g1)}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{display:block;font-size:14px;margin:10px 0 3px;color:var(--mut)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.btn{background:var(--g1);color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;cursor:pointer;margin-top:12px;min-height:44px}
+:root[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{color:#14201a}
+.btn.alt{background:none;color:var(--g1);border:1px solid var(--g1)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--g1);margin-right:6px;font-family:sans-serif}
+.tag.w{background:#fbe6cc;color:#8a4a05}
+.note{border-left:4px solid var(--warn);padding:10px 14px;background:var(--card);border-radius:0 8px 8px 0;margin-bottom:14px}
+.tl{border-left:2px solid var(--g2);margin-left:6px;padding-left:14px}.tl div{margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+@media(max-width:760px){.app{display:block}nav{position:fixed;bottom:0;top:auto;left:0;right:0;width:auto;height:auto;display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav h1,nav small{display:none}nav button{width:auto;white-space:nowrap;text-align:center;padding:10px 12px}main{padding:16px 14px 90px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app"><nav id="nav" aria-label="Main"></nav><main id="main"></main></div>
+<script>
+const T={en:{crops:"Crops",soilp:"Soil analysis",suit:"Suitability",home:"Home",farm:"My Farm",wx:"Weather",jh:"Jharkhand",diary:"Diary",set:"Settings",road:"Status",
+tag:"Your Field. Your Crop. Your Climate. Your Decisions.",addFarm:"Add farm",farmName:"Farm name",fieldName:"Field name",district:"District",block:"Block",village:"Village",pin:"PIN code",area:"Area (acres)",soil:"Soil type",irr:"Irrigation method",water:"Water source",crop:"Crop",variety:"Variety",sow:"Sowing date",saveField:"Save field",selFarm:"Farm",newFarm:"Create farm",entry:"Add diary entry",kind:"Activity",date:"Date",text:"Notes",save:"Save",none:"Nothing here yet.",del:"Delete"},
+hi:{crops:"फसलें",soilp:"मिट्टी जाँच",suit:"उपयुक्तता",home:"मुख्य पृष्ठ",farm:"मेरा खेत",wx:"मौसम",jh:"झारखंड",diary:"डायरी",set:"सेटिंग",road:"स्थिति",
+tag:"आपका खेत। आपकी फसल। आपकी जलवायु। आपके निर्णय।",addFarm:"खेत जोड़ें",farmName:"फार्म का नाम",fieldName:"प्लॉट का नाम",district:"जिला",block:"प्रखंड",village:"गाँव",pin:"पिन कोड",area:"क्षेत्रफल (एकड़)",soil:"मिट्टी का प्रकार",irr:"सिंचाई विधि",water:"जल स्रोत",crop:"फसल",variety:"किस्म",sow:"बुआई की तारीख",saveField:"प्लॉट सहेजें",selFarm:"फार्म",newFarm:"फार्म बनाएँ",entry:"डायरी प्रविष्टि जोड़ें",kind:"कार्य",date:"तारीख",text:"टिप्पणी",save:"सहेजें",none:"अभी कुछ नहीं है।",del:"हटाएँ"}};
+const D=["Ranchi","Khunti","Gumla","Simdega","Lohardaga","Latehar","Palamu","Garhwa","Chatra","Hazaribagh","Ramgarh","Koderma","Giridih","Bokaro","Dhanbad","Deoghar","Dumka","Jamtara","Godda","Sahibganj","Pakur","East Singhbhum","West Singhbhum","Seraikela-Kharsawan"];
+let S={lang:"en",farms:[],fields:[],diary:[],req:{},soil:[]},page="home";
+try{const r=localStorage.getItem("ks1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("ks1",JSON.stringify(S))}catch(e){}};
+const t=k=>T[S.lang][k]||k;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P=["home","farm","wx","jh","crops","soilp","suit","diary","set","road"];
+function go(p){page=p;render()}
+function render(){document.documentElement.lang=S.lang;
+nav.innerHTML='<h1>AgriAlert</h1><small>Phase 3 prototype</small>'+P.map(p=>`<button ${p==page?'aria-current="page"':''} onclick="go('${p}')">${t(p)}</button>`).join("");
+main.innerHTML=V[page]();window.scrollTo(0,0);if(page=="field")fieldWx()}
+const opt=(a,sel)=>a.map(x=>`<option ${x==sel?"selected":""}>${esc(x)}</option>`).join("");
+const V={
+home:()=>`<h2>AgriAlert</h2><p class="sub">${t("tag")}</p>
+<div class="grid"><div class="card"><h3>${S.farms.length}</h3>${t("farm")}</div><div class="card"><h3>${S.fields.length}</h3>${t("farmName")==""?"":"Fields"}</div><div class="card"><h3>${S.diary.length}</h3>${t("diary")}</div></div>
+<div class="note">Recommendations, risk alerts and live weather are <b>not</b> active yet. Nothing here is advice. See Status.</div>
+<button class="btn" onclick="go('farm')">${t("addFarm")}</button>`,
+farm:()=>{const fo=S.farms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
+const list=S.fields.map(f=>{const fm=S.farms.find(x=>x.id==f.farm);return `<div class="card"><div class="row"><div><h3 style="margin:0">${esc(f.name)}</h3><span class="tag">${esc(fm?.name)}</span><span class="tag">Farmer-entered</span><p>${esc(f.crop)} ${f.variety?`(${esc(f.variety)})`:""} · ${esc(f.area)} ac · ${esc(f.soil)}<br>${esc(f.village)}, ${esc(f.block)}, ${esc(f.district)} ${esc(f.pin)}<br>${esc(f.irr)} / ${esc(f.water)}${f.sow?`<br>${t("sow")}: ${esc(f.sow)} · Day ${Math.max(0,Math.floor((Date.now()-new Date(f.sow))/864e5))}`:""}</p></div><div><button class="btn" onclick="openF(${f.id})">Open</button><br><button class="btn alt" onclick="del('fields',${f.id})">${t("del")}</button></div></div></div>`}).join("")||`<p>${t("none")}</p>`;
+return `<h2>${t("farm")}</h2><p class="sub">Multiple farms, multiple plots. Stored only in this browser.</p>
+<div class="card"><label>${t("farmName")}</label><input id="fn"><button class="btn" onclick="addFarm()">${t("newFarm")}</button></div>
+<div class="card"><label>${t("selFarm")}</label><select id="ff">${fo}</select>
+<div class="grid"><div><label>${t("fieldName")}</label><input id="fl"></div><div><label>${t("district")}</label><select id="fd">${opt(D)}</select></div>
+<div><label>${t("block")}</label><input id="fb"></div><div><label>${t("village")}</label><input id="fv"></div>
+<div><label>${t("pin")}</label><input id="fp" inputmode="numeric" maxlength="6"></div><div><label>${t("area")}</label><input id="fa" type="number" min="0" step="0.01"></div>
+<div><label>${t("soil")}</label><input id="fs" placeholder="e.g. as per soil test"></div><div><label>${t("irr")}</label><select id="fi">${opt(["Rainfed","Canal","Tube well","Drip","Sprinkler","Other"])}</select></div>
+<div><label>${t("water")}</label><select id="fw">${opt(["Rain","Pond","Well","Borewell","River/Canal","Other"])}</select></div>
+<div><label>${t("crop")}</label><input id="fc"></div><div><label>${t("variety")}</label><input id="fvr"></div><div><label>${t("sow")}</label><input id="fsw" type="date"></div><div><label>Latitude (optional)</label><input id="fla" inputmode="decimal"></div><div><label>Longitude (optional)</label><input id="flo" inputmode="decimal"></div></div><button class="btn alt" type="button" onclick="gps((a,b)=>{fla.value=a.toFixed(5);flo.value=b.toFixed(5)})">Use my location</button> 
+<button class="btn" onclick="addField()" ${S.farms.length?"":"disabled"}>${t("saveField")}</button></div>${list}`},
+wx:()=>`<h2>${t("wx")}</h2><p class="sub">Search any place in India. Data: Open-Meteo weather model.</p><div class="card"><label>Place</label><input id="wq" placeholder="e.g. Ranchi"><button class="btn" onclick="searchPlace()">Search</button> <button class="btn alt" onclick="gps((a,b)=>showWx(a,b,'My location'))">Use my location</button><div id="wres" style="margin-top:10px"></div></div><div id="wout"></div>`,
+jh:()=>`<h2>${t("jh")}</h2><p class="sub">24 districts. Crop calendars, soils and rainfall are not loaded: they need verified BAU/ICAR/KVK sources.</p>
+<div class="grid">${D.map(d=>`<div class="card"><b>${d}</b><br><span class="tag w">Data pending verification</span></div>`).join("")}</div>`,
+diary:()=>{const l=[...S.diary].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div><b>${esc(e.date)}</b> · ${esc(e.kind)} <span class="tag">Farmer-entered</span><button class="btn alt" style="margin:0 0 0 8px;padding:4px 10px;min-height:0" onclick="del('diary',${e.id})">${t("del")}</button><br>${esc(e.text)}${e.field?`<br><small>${esc(e.field)}</small>`:""}</div>`).join("")||`<p>${t("none")}</p>`;
+return `<h2>${t("diary")}</h2><p class="sub">Timeline of field activities.</p><div class="card"><div class="grid"><div><label>${t("kind")}</label><select id="dk">${opt(["Sowing","Irrigation","Fertilizer","Weeding","Pest/disease observation","Harvest","Other"])}</select></div>
+<div><label>${t("date")}</label><input id="dd" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+<div><label>Field</label><select id="df"><option value="">–</option>${opt(S.fields.map(f=>f.name))}</select></div></div>
+<label>${t("text")}</label><textarea id="dt" rows="3"></textarea><button class="btn" onclick="addDiary()">${t("save")}</button></div><div class="card tl">${l}</div>`},
+set:()=>`<h2>${t("set")}</h2><div class="card"><label>Language / भाषा</label><select onchange="S.lang=this.value;save();render()"><option value="en" ${S.lang=="en"?"selected":""}>English</option><option value="hi" ${S.lang=="hi"?"selected":""}>हिन्दी</option></select>
+<p class="sub">Hindi labels are an initial draft; agricultural terms need review by a competent speaker.</p>
+<button class="btn alt" onclick="exp()">Export my data (JSON)</button> <button class="btn alt" onclick="if(confirm('Delete all data in this browser?')){S={lang:S.lang,farms:[],fields:[],diary:[],req:{},soil:[]};save();render()}">Delete all my data</button></div>`,
+road:()=>`<h2>Status</h2><p class="sub">What works, honestly.</p>
+<div class="card"><b>Working (browser-local only)</b><p>Multiple farms and plots, field dashboard with irrigation/fertilizer/observation records, real Open-Meteo weather (only when opened with internet access, not in the hosted preview), 24 Jharkhand districts, crop age from sowing date, a crop catalog with a source-required requirements editor, soil-test rating, transparent crop-suitability scoring (only for crops you have sourced), activity diary, English/Hindi, export and delete, mobile and desktop layout.</p></div>
+<div class="card"><b>Not built yet</b><p>Accounts and Supabase RLS, photos, IMD warnings, verified crop reference values (catalog values are empty until you add sourced ones), Jharkhand district knowledge, soil PDF/photo OCR, NASA POWER climate profile, growth stages, irrigation, nutrients, risk and decision engines, disease module, mandi prices, assistant, KVK directory, schemes, PWA offline sync, admin panel.</p></div>
+<div class="note">The full React + FastAPI + Supabase platform must be built in a real development environment (for example Claude Code), phase by phase, with network access to verify each API.</div>`};
+function addFarm(){const n=fn.value.trim();if(!n)return;S.farms.push({id:Date.now(),name:n});save();render()}
+function addField(){const n=fl.value.trim();if(!n)return;
+if(fp.value&&!/^\d{6}$/.test(fp.value)){alert("PIN code must be 6 digits");return}
+S.fields.push({id:Date.now(),farm:ff.value,name:n,district:fd.value,block:fb.value,village:fv.value,pin:fp.value,area:fa.value,soil:fs.value,irr:fi.value,water:fw.value,crop:fc.value,variety:fvr.value,sow:fsw.value,lat:fla.value,lon:flo.value,rec:[]});save();render()}
+function addDiary(){if(!dt.value.trim())return;S.diary.push({id:Date.now(),kind:dk.value,date:dd.value,field:df.value,text:dt.value.trim()});save();render()}
+function del(k,id){S[k]=S[k].filter(x=>x.id!=id);save();render()}
+function exp(){const a=document.createElement("a");a.href="data:application/json,"+encodeURIComponent(JSON.stringify(S,null,2));a.download="agrialert-data.json";a.click()}
+let sel=null;
+function openF(id){sel=id;go("field")}
+function gps(cb){if(!confirm("Allow AgriAlert to use your precise location? It is stored only in this browser."))return;
+if(!navigator.geolocation){alert("Location not supported");return}
+navigator.geolocation.getCurrentPosition(p=>cb(p.coords.latitude,p.coords.longitude),()=>alert("Location permission denied or unavailable."),{timeout:10000})}
+async function getWx(lat,lon,key){
+const u="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration&past_days=7&forecast_days=7&timezone=auto";
+try{const r=await fetch(u);if(!r.ok)throw 0;const o={d:await r.json(),at:new Date().toISOString(),live:true};
+try{localStorage.setItem("wx_"+key,JSON.stringify(o))}catch(e){}return o}
+catch(e){try{const c=JSON.parse(localStorage.getItem("wx_"+key));if(c){c.live=false;return c}}catch(e2){}return null}}
+function wxHTML(o){
+if(!o)return '<div class="note">Could not reach Open-Meteo and no saved copy exists. No weather is shown.</div>';
+const d=o.d,c=d.current,D=d.daily,td=c.time.slice(0,10);let ti=D.time.indexOf(td);if(ti<0)ti=7;
+const sum=(a,b)=>D.precipitation_sum.slice(a,b).reduce((x,y)=>x+(y||0),0).toFixed(1);
+const at=new Date(o.at).toLocaleString();
+const head=o.live?`<span class="tag">Open-Meteo model data</span><span class="tag">Retrieved ${esc(at)}</span>`:`<span class="tag w">Saved copy, NOT live</span><span class="tag w">Retrieved ${esc(at)}</span>`;
+const rows=D.time.map((x,i)=>`<tr><td>${esc(x)}</td><td>${i<ti?"Past (model)":i==ti?"Today":"Forecast"}</td><td>${D.temperature_2m_max[i]??"–"}</td><td>${D.temperature_2m_min[i]??"–"}</td><td>${D.precipitation_sum[i]??"–"}</td><td>${D.et0_fao_evapotranspiration[i]??"–"}</td></tr>`).join("");
+return `<div class="card">${head}<h3>${o.live?"Latest model analysis":"Last saved model analysis"} (not a station reading)</h3>
+<p>${c.temperature_2m} °C · humidity ${c.relative_humidity_2m}% · rain ${c.precipitation} mm · wind ${c.wind_speed_10m} km/h from ${c.wind_direction_10m}° · cloud ${c.cloud_cover}%</p>
+<p>Rain, previous ${ti} days (model): <b>${sum(0,ti)} mm</b> · Forecast rain, next days: <b>${sum(ti+1,D.time.length)} mm</b></p>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-family:sans-serif;font-size:14px"><tr><th align=left>Date</th><th align=left>Type</th><th>Max °C</th><th>Min °C</th><th>Rain mm</th><th>ET0 mm</th></tr>${rows}</table></div>
+<p class="sub">Past days are model-derived estimates, not observed measurements. Forecasts can change.</p></div>`}
+async function fieldWx(){const f=S.fields.find(x=>x.id==sel);const b=document.getElementById("wxbox");if(!f||!b)return;
+if(!f.lat||!f.lon){b.innerHTML='<div class="note">Add latitude and longitude to this field to see weather.</div>';return}
+b.innerHTML="Loading weather…";b.innerHTML=wxHTML(await getWx(f.lat,f.lon,"f"+f.id))}
+async function searchPlace(){const q=wq.value.trim();if(!q)return;wres.textContent="Searching…";
+try{const r=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name="+encodeURIComponent(q))).json();
+window._pl=r.results||[];wres.innerHTML=window._pl.length?window._pl.map((p,i)=>`<button class="btn alt" onclick="pickPlace(${i})">${esc(p.name)}, ${esc(p.admin1||"")}, ${esc(p.country_code||"")}</button> `).join(""):"No match."}
+catch(e){wres.textContent="Search unavailable. Check your internet connection."}}
+function pickPlace(i){const p=window._pl[i];showWx(p.latitude,p.longitude,p.name)}
+async function showWx(lat,lon,name){wout.innerHTML="Loading…";wout.innerHTML="<h3>"+esc(name)+"</h3>"+wxHTML(await getWx(lat,lon,lat.toFixed(2)+"_"+lon.toFixed(2)))}
+V.field=()=>{const f=S.fields.find(x=>x.id==sel);if(!f)return `<p>${t("none")}</p>`;
+const age=f.sow?Math.max(0,Math.floor((Date.now()-new Date(f.sow))/864e5)):null;
+const rec=[...(f.rec||[])].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div><b>${esc(e.date)}</b> · ${esc(e.kind)} <span class="tag">Farmer-entered</span> <button class="btn alt" style="margin:0 0 0 8px;padding:4px 10px;min-height:0" onclick="delRec(${e.id})">${t("del")}</button><br>${esc(e.text)}</div>`).join("")||`<p>${t("none")}</p>`;
+return `<button class="btn alt" onclick="go('farm')">← ${t("farm")}</button><h2>${esc(f.name)}</h2><p class="sub">${esc(f.village)}, ${esc(f.block)}, ${esc(f.district)} ${esc(f.pin)}</p>
+<div class="card"><span class="tag">Farmer-entered</span><p>${esc(f.crop)||"No crop"} ${f.variety?`(${esc(f.variety)})`:""} · ${esc(f.area)} ac · ${esc(f.soil)} soil · ${esc(f.irr)}<br>${age===null?"No sowing date":"Crop age: "+age+" days"}<br>Growth stage: not estimated (needs verified stage data for this crop and variety)<br>Active risks: none calculated yet</p></div>
+<h3>Weather</h3><div id="wxbox"></div>
+<h3>Field records</h3><div class="card"><div class="grid"><div><label>${t("kind")}</label><select id="rk">${opt(["Irrigation","Fertilizer","Observation"])}</select></div><div><label>${t("date")}</label><input id="rd" type="date" value="${new Date().toISOString().slice(0,10)}"></div></div>
+<label>Details (product, amount, duration, what you saw)</label><textarea id="rt" rows="3"></textarea><button class="btn" onclick="addRec()">${t("save")}</button></div><div class="card tl">${rec}</div>`};
+function addRec(){const f=S.fields.find(x=>x.id==sel);if(!f||!rt.value.trim())return;(f.rec=f.rec||[]).push({id:Date.now(),kind:rk.value,date:rd.value,text:rt.value.trim()});save();render()}
+function delRec(id){const f=S.fields.find(x=>x.id==sel);f.rec=f.rec.filter(x=>x.id!=id);save();render()}
+
+const CR=[["Rice","Oryza sativa","Cereal"],["Wheat","Triticum aestivum","Cereal"],["Maize","Zea mays","Cereal"],["Barley","Hordeum vulgare","Cereal"],["Sorghum","Sorghum bicolor","Cereal"],["Pearl millet","Pennisetum glaucum","Cereal"],
+["Chickpea","Cicer arietinum","Pulse"],["Pigeon pea","Cajanus cajan","Pulse"],["Lentil","Lens culinaris","Pulse"],["Green gram","Vigna radiata","Pulse"],["Black gram","Vigna mungo","Pulse"],
+["Mustard","Brassica juncea","Oilseed"],["Soybean","Glycine max","Oilseed"],["Groundnut","Arachis hypogaea","Oilseed"],["Sunflower","Helianthus annuus","Oilseed"],["Sesame","Sesamum indicum","Oilseed"],
+["Sugarcane","Saccharum officinarum","Cash crop"],["Cotton","Gossypium hirsutum","Cash crop"],["Jute","Corchorus olitorius","Cash crop"],
+["Tomato","Solanum lycopersicum","Vegetable"],["Potato","Solanum tuberosum","Vegetable"],["Onion","Allium cepa","Vegetable"],["Brinjal","Solanum melongena","Vegetable"],["Chilli","Capsicum annuum","Vegetable"],["Cabbage","Brassica oleracea var. capitata","Vegetable"],["Cauliflower","Brassica oleracea var. botrytis","Vegetable"],
+["Mango","Mangifera indica","Fruit"],["Banana","Musa spp.","Fruit"],["Papaya","Carica papaya","Fruit"],["Citrus","Citrus spp.","Fruit"],["Guava","Psidium guajava","Fruit"],["Apple","Malus domestica","Fruit"]];
+const RF=[["tmin","Min temperature °C"],["tlo","Optimum low °C"],["thi","Optimum high °C"],["tmax","Max temperature °C"],["rmin","Seasonal rain min mm"],["rmax","Seasonal rain max mm"],["phmin","Soil pH min"],["phmax","Soil pH max"]];
+let cq="",selc=null;
+function reqTag(c){const r=S.req[c];if(!r)return '<span class="tag w">No reference data</span>';return r.by?`<span class="tag">Verified by ${esc(r.by)}</span>`:'<span class="tag w">Unverified</span>'}
+V.crops=()=>{const q=cq.toLowerCase();const l=CR.filter(c=>!q||(c[0]+c[1]+c[2]).toLowerCase().includes(q));
+return `<h2>${t("crops")}</h2><p class="sub">Names are botanical facts. Requirement values stay empty until you add them with a cited source.</p><div class="card"><input placeholder="Search crops, then press Enter" value="${esc(cq)}" onchange="cq=this.value;render()"></div><div class="grid">${l.map(c=>{const r=S.req[c[0]];return `<div class="card"><b>${c[0]}</b> <i>${c[1]}</i><br><span class="tag">${c[2]}</span>${reqTag(c[0])}${r?`<p style="font-size:14px">Temp ${r.tmin}–${r.tmax} °C (optimum ${r.tlo}–${r.thi}) · Seasonal rain ${r.rmin}–${r.rmax} mm · pH ${r.phmin}–${r.phmax}<br>Source: ${esc(r.src)}</p>`:""}<button class="btn alt" onclick="selc='${c[0]}';go('cedit')">${r?"Edit":"Add"} requirements</button></div>`}).join("")||t("none")}</div>`};
+V.cedit=()=>{const c=CR.find(x=>x[0]==selc),r=S.req[selc]||{};
+return `<button class="btn alt" onclick="go('crops')">← ${t("crops")}</button><h2>${c[0]}</h2><p class="sub">Enter values only from a published source (ICAR, BAU, KVK, state package of practices). A source is required.</p><div class="card"><div class="grid">${RF.map(f=>`<div><label>${f[1]}</label><input id="r_${f[0]}" type="number" step="any" value="${r[f[0]]??""}"></div>`).join("")}</div><label>Source (publication, institution, year, region)</label><input id="r_src" value="${esc(r.src||"")}"><label>Verified by (expert name and institution; leave empty if not verified)</label><input id="r_by" value="${esc(r.by||"")}"><button class="btn" onclick="saveReq()">${t("save")}</button> ${S.req[selc]?'<button class="btn alt" onclick="delReq()">Remove</button>':""}</div>`};
+function saveReq(){const o={};for(const f of RF){const v=document.getElementById("r_"+f[0]).value;if(v==="")return alert("Fill every value, or leave this crop without data.");o[f[0]]=+v}
+if(!(o.tmin<=o.tlo&&o.tlo<=o.thi&&o.thi<=o.tmax&&o.rmin<=o.rmax&&o.phmin<=o.phmax))return alert("Check ranges: min ≤ optimum low ≤ optimum high ≤ max.");
+o.src=r_src.value.trim();if(!o.src)return alert("A source reference is required.");o.by=r_by.value.trim();o.at=new Date().toISOString();S.req[selc]=o;save();go("crops")}
+function delReq(){delete S.req[selc];save();go("crops")}
+const SR=[["ph","pH"],["ec","EC (dS/m)"],["oc","Organic carbon (%)"],["n","Available N (kg/ha)"],["p","Available P (kg/ha)"],["k","Available K (kg/ha)"],["s","Sulphur (mg/kg)"],["zn","Zinc (mg/kg)"],["fe","Iron (mg/kg)"],["b","Boron (mg/kg)"]];
+function rate(k,v){v=+v;
+if(k=="ph")return v<6.5?["Acidic","w"]:v<=7.5?["Neutral",""]:["Alkaline","w"];
+if(k=="ec")return v<1?["Normal",""]:v<=2?["Critical for sensitive crops","w"]:["May injure many crops","w"];
+const L={oc:[.5,.75],n:[280,560],p:[10,25],k:[108,280]}[k];
+if(L)return v<L[0]?["Low","w"]:v<=L[1]?["Medium",""]:["High",""];
+const C={s:10,zn:.6,fe:4.5,b:.5}[k];return v<C?["Below critical limit","w"]:["Adequate",""]}
+V.soilp=()=>{const fo=S.fields.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
+const l=[...S.soil].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="card"><div class="row"><div><b>${esc(e.date)}</b> · ${esc(S.fields.find(x=>x.id==e.fid)?.name||"Not linked")} <span class="tag">Soil-test result, farmer-entered</span></div><button class="btn alt" style="margin:0;padding:4px 10px;min-height:0" onclick="del('soil',${e.id})">${t("del")}</button></div><table style="width:100%;font-family:sans-serif;font-size:14px">${SR.filter(r=>e.v[r[0]]!==undefined).map(r=>{const x=rate(r[0],e.v[r[0]]);return `<tr><td>${r[1]}</td><td>${e.v[r[0]]}</td><td><span class="tag ${x[1]}">${x[0]}</span></td></tr>`}).join("")}</table></div>`).join("")||`<p>${t("none")}</p>`;
+return `<h2>${t("soilp")}</h2><p class="sub">Type values from your Soil Health Card or lab report. Leave unknown values empty.</p>
+<div class="card"><div class="grid"><div><label>Field</label><select id="sf"><option value="">Not linked</option>${fo}</select></div><div><label>${t("date")}</label><input id="sd" type="date" value="${new Date().toISOString().slice(0,10)}"></div>${SR.map(r=>`<div><label>${r[1]}</label><input id="s_${r[0]}" type="number" step="any" min="0"></div>`).join("")}</div><button class="btn" onclick="addSoil()">${t("save")}</button></div>
+<div class="note">Ratings use commonly quoted Indian limits (Soil Health Card style). Confirm limits with your state soil lab or KVK. Fertilizer and lime quantities are not calculated. Photo/PDF upload and OCR are not built yet.</div>${l}`};
+function addSoil(){const v={};for(const r of SR){const x=document.getElementById("s_"+r[0]).value;if(x!==""){if(isNaN(+x)||+x<0)return alert(r[1]+": enter a valid number");v[r[0]]=+x}}
+if(v.ph!==undefined&&v.ph>14)return alert("pH must be between 0 and 14");if(!Object.keys(v).length)return alert("Enter at least one value");
+S.soil.push({id:Date.now(),fid:sf.value,date:sd.value,v});save();render()}
+const W={t:.35,r:.30,p:.35};
+const lin=(v,a,b,c,d)=>v<a||v>d?0:v<b?(v-a)/(b-a):v<=c?1:(d-v)/(d-c);
+function band(v,a,b){const m=Math.max(.25*(b-a),.05*Math.abs(b),.1);return v>=a&&v<=b?1:v<a?Math.max(0,1-(a-v)/m):Math.max(0,1-(v-b)/m)}
+function scoreCrop(r,i){const parts={},miss=[];
+if(i.temp!=null)parts.t=lin(i.temp,r.tmin,r.tlo,r.thi,r.tmax);else miss.push("season mean temperature");
+if(i.rain!=null)parts.r=band(i.rain,r.rmin,r.rmax);else miss.push("seasonal rainfall");
+if(i.ph!=null)parts.p=band(i.ph,r.phmin,r.phmax);else miss.push("soil pH");
+let sw=0,ss=0;for(const k in parts){sw+=W[k];ss+=W[k]*parts[k]}
+return {parts,miss,score:sw?ss/sw:null,n:Object.keys(parts).length}}
+V.suit=()=>{const have=CR.filter(c=>S.req[c[0]]&&S.req[c[0]].src);
+const fo=S.fields.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
+return `<h2>${t("suit")}</h2><p class="sub">Ranks crops by how well your inputs fit the cited ranges in the Crops catalog.</p>
+${have.length?"":`<div class="note">No crop has sourced requirement values yet. Add them on the Crops page first. Nothing is guessed.</div>`}
+<div class="card"><div class="grid"><div><label>Growing-season mean temperature (°C)</label><input id="u_t" type="number" step="any"></div><div><label>Seasonal rainfall (mm)</label><input id="u_r" type="number" step="any"></div><div><label>Soil pH</label><input id="u_p" type="number" step="any"></div>
+<div><label>Fill pH from latest soil test of</label><select onchange="fillPh(this.value)"><option value="">–</option>${fo}</select></div>
+<div><label>Compare only (optional, multi-select)</label><select id="u_c" multiple size="4">${have.map(c=>`<option>${c[0]}</option>`).join("")}</select></div></div>
+<button class="btn" onclick="runSuit()">Rank crops</button></div><div id="sout"></div>`};
+function fillPh(id){const t2=[...S.soil].filter(e=>e.fid==id&&e.v.ph!==undefined).sort((a,b)=>b.date.localeCompare(a.date))[0];if(t2)u_p.value=t2.v.ph;else alert("No pH recorded for that field.")}
+function runSuit(){const g=x=>x.value===""?null:+x.value;const i={temp:g(u_t),rain:g(u_r),ph:g(u_p)};
+const only=[...u_c.selectedOptions].map(o=>o.value);
+const f=x=>x==null?"n/a":Math.round(x*100)+"%";
+const res=CR.filter(c=>S.req[c[0]]&&S.req[c[0]].src&&(!only.length||only.includes(c[0]))).map(c=>({c,r:S.req[c[0]],x:scoreCrop(S.req[c[0]],i)})).filter(o=>o.x.score!=null).sort((a,b)=>b.x.score-a.x.score);
+sout.innerHTML=`<div class="note">This is a weighted range-fit index (temperature 35%, rainfall 30%, pH 35%), not a probability of a good harvest. Only the temperature mean and rainfall total you typed are used; extremes, water supply and soil type are not assessed.</div>`+(res.length?res.map(o=>{const p=o.x.parts,why=[];
+if(p.t!=null&&p.t<.5)why.push("temperature is outside the cited optimum");if(p.r!=null&&p.r<.5)why.push("rainfall is outside the cited range");if(p.p!=null&&p.p<.5)why.push("pH is outside the cited range");
+return `<div class="card"><div class="row"><b>${o.c[0]}</b><b>${Math.round(o.x.score*100)}%</b></div>${reqTag(o.c[0])}<span class="tag">${o.x.n} of 3 factors</span><br>Temperature ${f(p.t)} · Rainfall ${f(p.r)} · Soil pH ${f(p.p)}${why.length?`<br>Concern: ${why.join("; ")}`:""}${o.x.miss.length?`<br>Missing input: ${o.x.miss.join(", ")}`:""}<br><small>Source: ${esc(o.r.src)}</small></div>`}).join(""):"<p>Enter at least one input and make sure the crops have sourced values.</p>")}
+
+if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+render();
+</script></body></html>
